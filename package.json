@@ -1,0 +1,19 @@
+{
+  "name": "rulmark",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm -r --parallel --if-present dev",
+    "build": "pnpm -r --if-present build",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "lint": "pnpm -r --if-present lint",
+    "verify:gate": "pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "playwright": "^1.51.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  }
+}

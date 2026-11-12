@@ -1,0 +1,14 @@
+node_modules
+dist
+.env
+.env.local
+shots/
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+apps/api/data/
+.DS_Store
+apps/web/public/pdfjs
+.agents/
+skills-lock.json
