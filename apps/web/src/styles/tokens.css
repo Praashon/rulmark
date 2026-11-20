@@ -1,0 +1,57 @@
+:root {
+  --p-bg: #dfdedb;
+  --p-surface: #d3d2ce;
+  --p-ink: #26251e;
+  --p-muted: #5a5850;
+  --p-accent: #2456d6;
+  --p-accent-ink: #ffffff;
+  --p-action: #2456d6;
+  --p-action-ink: #ffffff;
+  --p-inv-bg: #26251e;
+  --p-inv-surface: #313029;
+  --p-inv-ink: #dfdedb;
+  --p-inv-muted: #9e9d99;
+  --p-inv-accent: #dfdedb;
+  --p-inv-accent-ink: #26251e;
+  --p-inv-action: #dfdedb;
+  --p-inv-action-ink: #26251e;
+
+  --font-display: "Chivo", system-ui, sans-serif;
+  --font-text: "Chivo", system-ui, sans-serif;
+  --font-mono: "Chivo Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+  --ly-scale: 0.96;
+
+  --ground-bg: #d9ccb7;
+  --ground-surface: #e9e0d2;
+  --ground-ink: #2a2622;
+  --ground-accent: #a8794a;
+
+  --hl-amber: rgba(212, 148, 30, 0.34);
+  --hl-sage: rgba(79, 138, 91, 0.34);
+  --hl-rose: rgba(200, 90, 83, 0.34);
+  --hl-slate: rgba(59, 116, 168, 0.34);
+  --hl-sand: rgba(168, 121, 74, 0.34);
+  --hl-mint: rgba(54, 143, 130, 0.34);
+
+  --hl-amber-dark: rgba(212, 148, 30, 0.42);
+  --hl-sage-dark: rgba(79, 138, 91, 0.42);
+  --hl-rose-dark: rgba(200, 90, 83, 0.42);
+  --hl-slate-dark: rgba(59, 116, 168, 0.42);
+  --hl-sand-dark: rgba(168, 121, 74, 0.42);
+  --hl-mint-dark: rgba(54, 143, 130, 0.42);
+
+  --hl-amber-dot: #d4941e;
+  --hl-sage-dot: #4f8a5b;
+  --hl-rose-dot: #c85a53;
+  --hl-slate-dot: #3b74a8;
+  --hl-sand-dot: #a8794a;
+  --hl-mint-dot: #368f82;
+
+  --reader-selection-bg: rgba(38, 37, 30, 0.16);
+  --reader-selection-bg-dark: rgba(223, 222, 219, 0.22);
+  --reader-paper-sepia: #f7f3e9;
+  --reader-paper-midnight: #161511;
+}
