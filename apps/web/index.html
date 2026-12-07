@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rulmark: Local PDF Reader &amp; Study Board</title>
+    <meta name="description" content="Browser OPFS PDF reader with Z-key highlighting, 3-depth inline define, split Study Board with cursor zoom, and Anki or Obsidian exports." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Rulmark: Local PDF Reader & Study Board" />
+    <meta property="og:description" content="Read, mark with Z, define at 3 depths, and sketch on a cursor-zoomed Study Board." />
+    <meta property="og:image" content="/share.jpg" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600&display=swap" />
+    <link rel="stylesheet" href="/src/landing/landing.css" />
+  </head>
+  <body>
+    <canvas id="rm-cursor-canvas" class="rm-cursor-canvas" aria-hidden="true"></canvas>
+    <a class="rm-skip" href="#main">Skip to content</a>
+
+    <header class="rm-nav-wrap">
+      <div class="rm-wrap rm-nav">
+        <a class="rm-brand" href="#top" aria-label="Rulmark home">
+          <span class="rm-brand__mark" aria-hidden="true">
+            <span class="rm-brand__bar rm-brand__bar--1"></span>
+            <span class="rm-brand__bar rm-brand__bar--2"></span>
+            <span class="rm-brand__bar rm-brand__bar--3"></span>
+          </span>
+          <span class="rm-brand__name">Rulmark</span>
+        </a>
+
+        <nav class="rm-nav__links" aria-label="Primary navigation">
+          <a href="#cinema">Stage</a>
+          <a href="#showcase">Live Desk</a>
+          <a href="#local-first">Stack</a>
+        </nav>
+
+        <div class="rm-nav__actions">
+          <a class="rm-link-quiet" href="https://github.com/Praashon/rulmark" target="_blank" rel="noreferrer">GitHub</a>
+          <a class="rm-btn rm-btn--ink" href="/app/">Open Library</a>
+        </div>
+      </div>
+      <div id="rm-scroll-progress" class="rm-scroll-progress" aria-hidden="true"></div>
+    </header>
+
+    <main id="main">
+      <section id="top" class="rm-hero">
+        <div class="rm-wrap rm-hero__wrap">
+          <div class="rm-hero__actors" aria-hidden="true">
+            <div class="rm-float-key rm-float-key--z mono" data-pop>
+              <span>Z</span>
+              <small>Mark</small>
+            </div>
+            <div class="rm-float-key rm-float-key--w mono" data-pop>
+              <span>W</span>
+              <small>Board</small>
+            </div>
+            <div class="rm-float-key rm-float-key--k mono" data-pop>
+              <span>Ctrl+K</span>
+              <small>Switch</small>
+            </div>
+            <div class="rm-hero-cursor-actor" aria-hidden="true">
+              <svg viewBox="0 0 28 28" width="26" height="26">
+                <path d="M5 3 L23 13 L14.5 16 L11 24 Z" fill="#171613" stroke="#faf8f4" stroke-width="1.6" stroke-linejoin="round" />
+              </svg>
+              <span class="mono">Active</span>
+            </div>
+          </div>
+
+          <div class="rm-hero__core">
+            <h1 class="rm-hero__title">
+              Read. <span class="rm-hero__swipe">Mark.</span> Sketch. Locally.
+            </h1>
+            <p class="rm-hero__sub">Browser OPFS PDFs, Z-key marks, split Study Board.</p>
+            <div class="rm-hero__cta">
+              <a class="rm-btn rm-btn--ink rm-btn--lg" href="/app/">Open Library</a>
+              <label for="rm-drop-input" class="rm-btn rm-btn--paper rm-btn--lg">Drop a PDF</label>
+              <a class="rm-btn-ghost" href="#cinema">Watch Stage &darr;</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="rm-marquee-band" aria-label="Feature highlights">
+          <div class="rm-marquee-row">
+            <div id="rm-marquee-1" class="rm-marquee-track" data-marquee data-marquee-dir="left" data-marquee-speed="46">
+              <span class="rm-mchip"><i style="background:#d4941e"></i>OPFS Byte Streams</span>
+              <span class="rm-mchip mono"><kbd>Z</kbd> Hold Highlight</span>
+              <span class="rm-mchip"><i style="background:#3d8a5e"></i>3-Depth Define</span>
+              <span class="rm-mchip mono"><kbd>Ctrl+Wheel</kbd> Cursor Zoom</span>
+              <span class="rm-mchip"><i style="background:#2962d9"></i>Split Study Board</span>
+              <span class="rm-mchip"><i style="background:#d1564e"></i>SM-2 Flashcards</span>
+              <span class="rm-mchip mono"><kbd>1-6</kbd> Swatch Palette</span>
+              <span class="rm-mchip">Anki TSV Export</span>
+              <span class="rm-mchip">Obsidian Markdown</span>
+              <span class="rm-mchip"><i style="background:#d4941e"></i>OPFS Byte Streams</span>
+              <span class="rm-mchip mono"><kbd>Z</kbd> Hold Highlight</span>
+              <span class="rm-mchip"><i style="background:#3d8a5e"></i>3-Depth Define</span>
+              <span class="rm-mchip mono"><kbd>Ctrl+Wheel</kbd> Cursor Zoom</span>
+              <span class="rm-mchip"><i style="background:#2962d9"></i>Split Study Board</span>
+              <span class="rm-mchip"><i style="background:#d1564e"></i>SM-2 Flashcards</span>
+              <span class="rm-mchip mono"><kbd>1-6</kbd> Swatch Palette</span>
+              <span class="rm-mchip">Anki TSV Export</span>
+              <span class="rm-mchip">Obsidian Markdown</span>
+            </div>
+          </div>
+          <div class="rm-marquee-row">
+            <div id="rm-marquee-2" class="rm-marquee-track" data-marquee data-marquee-dir="right" data-marquee-speed="36">
+              <span class="rm-mchip rm-mchip--alt mono">?doc=uuid&amp;p=14</span>
+              <span class="rm-mchip rm-mchip--alt"><i style="background:#3d8a5e"></i>Zero Cloud Upload</span>
+              <span class="rm-mchip rm-mchip--alt">Rough.js Sketches</span>
+              <span class="rm-mchip rm-mchip--alt mono"><kbd>Shift+Z</kbd> Peel Brush</span>
+              <span class="rm-mchip rm-mchip--alt">Custom Keybindings</span>
+              <span class="rm-mchip rm-mchip--alt"><i style="background:#2962d9"></i>IndexedDB Snapshots</span>
+              <span class="rm-mchip rm-mchip--alt">Optional Postgres Sync</span>
+              <span class="rm-mchip rm-mchip--alt mono"><kbd>W</kbd> Split Canvas</span>
+              <span class="rm-mchip rm-mchip--alt mono">?doc=uuid&amp;p=14</span>
+              <span class="rm-mchip rm-mchip--alt"><i style="background:#3d8a5e"></i>Zero Cloud Upload</span>
+              <span class="rm-mchip rm-mchip--alt">Rough.js Sketches</span>
+              <span class="rm-mchip rm-mchip--alt mono"><kbd>Shift+Z</kbd> Peel Brush</span>
+              <span class="rm-mchip rm-mchip--alt">Custom Keybindings</span>
+              <span class="rm-mchip rm-mchip--alt"><i style="background:#2962d9"></i>IndexedDB Snapshots</span>
+              <span class="rm-mchip rm-mchip--alt">Optional Postgres Sync</span>
+              <span class="rm-mchip rm-mchip--alt mono"><kbd>W</kbd> Split Canvas</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="cinema" class="rm-cinema" aria-label="Scroll-driven 3D workflow stage">
+        <div class="rm-cinema__pin">
+          <div class="rm-wrap rm-cinema__hud">
+            <div class="rm-cinema__heading">
+              <span class="rm-eyebrow mono">Scroll Stage</span>
+              <h2>One flow. Four acts.</h2>
+            </div>
+            <div class="rm-cinema__tabs" role="tablist" aria-label="Workflow steps">
+              <button type="button" class="rm-ctab is-active" data-cinema-step="1" aria-pressed="true"><span class="mono">01</span> Highlight</button>
+              <button type="button" class="rm-ctab" data-cinema-step="2" aria-pressed="false"><span class="mono">02</span> Define</button>
+              <button type="button" class="rm-ctab" data-cinema-step="3" aria-pressed="false"><span class="mono">03</span> Board</button>
+              <button type="button" class="rm-ctab" data-cinema-step="4" aria-pressed="false"><span class="mono">04</span> Export</button>
+            </div>
+          </div>
+
+          <div class="rm-wrap rm-cinema__viewport">
+            <div id="rm-cinema-stage" class="rm-cstage" data-phase="1">
+              <div class="rm-cstage__card rm-cstage__pdf">
+                <div class="rm-cpdf__bar mono">
+                  <span>01-memory-consolidation.pdf</span>
+                  <span class="rm-cpdf__page">p. 14</span>
+                </div>
+                <div class="rm-cpdf__body">
+                  <h3>Retrieval cues build durable recall</h3>
+                  <p>
+                    Spaced <span class="rm-cword">consolidation</span> turns fragile traces into
+                    <span class="rm-csweep-wrap">
+                      <span class="rm-csweep-bg" aria-hidden="true"></span>
+                      <span class="rm-csweep-txt">long-term neural pathways</span>
+                    </span>
+                    across review days.
+                  </p>
+                </div>
+
+                <div class="rm-cactor-cursor" aria-hidden="true">
+                  <svg viewBox="0 0 28 28" width="28" height="28">
+                    <path d="M5 3 L23 13 L14.5 16 L11 24 Z" fill="#171613" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" />
+                  </svg>
+                  <kbd class="mono">Z</kbd>
+                </div>
+
+                <div class="rm-cpop-define">
+                  <div class="rm-cpop-define__top">
+                    <strong>consolidation</strong>
+                    <span class="mono">SM-2 Queued</span>
+                  </div>
+                  <p>Stabilizing short memory traces into durable recall.</p>
+                  <div class="rm-cpop-define__chips mono">
+                    <span>One word</span>
+                    <span class="is-on">Concise</span>
+                    <span>Full</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rm-cstage__card rm-cstage__board">
+                <div class="rm-cboard__bar mono">
+                  <span>Split Study Board</span>
+                  <span class="rm-cboard__zoom">148% Cursor Zoom</span>
+                </div>
+                <div class="rm-cboard__canvas">
+                  <svg class="rm-cboard__wire" viewBox="0 0 360 200" width="360" height="200" aria-hidden="true">
+                    <path class="rm-cboard__path" pathLength="100" d="M 142 74 C 190 74, 198 130, 232 130" fill="none" stroke="#2962d9" stroke-width="2.4" stroke-linecap="round" />
+                    <path class="rm-cboard__head" pathLength="100" d="M 224 123 L 234 130 L 224 137" fill="none" stroke="#2962d9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <div class="rm-cnode rm-cnode--excerpt">
+                    <span class="mono">p. 14 Excerpt</span>
+                    <p>Long-term neural pathways</p>
+                  </div>
+                  <div class="rm-cnode rm-cnode--sticky">
+                    <span class="mono">Sticky Note</span>
+                    <p>Review Anki deck in 48h</p>
+                  </div>
+                  <div class="rm-cactor-pen" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" width="30" height="30">
+                      <path d="M22 4 L28 10 L11 27 L4 28 L5 21 Z" fill="#2962d9" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" />
+                    </svg>
+                    <span class="mono">Pen (P)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rm-cstage__orbit" aria-label="Export targets">
+                <div class="rm-corbit-tile">
+                  <span class="mono">01</span>
+                  <strong>OPFS Vault</strong>
+                  <small>Local bytes</small>
+                </div>
+                <div class="rm-corbit-tile">
+                  <span class="mono">02</span>
+                  <strong>Obsidian MD</strong>
+                  <small>Deep links</small>
+                </div>
+                <div class="rm-corbit-tile">
+                  <span class="mono">03</span>
+                  <strong>Anki TSV</strong>
+                  <small>SM-2 spacing</small>
+                </div>
+                <div class="rm-corbit-tile">
+                  <span class="mono">04</span>
+                  <strong>Postgres</strong>
+                  <small>Self-hosted sync</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="showcase" class="rm-showcase">
+        <div class="rm-wrap">
+          <div class="rm-showcase__head" data-pop>
+            <span class="rm-eyebrow mono">Interactive Sandbox</span>
+            <h2>Try it live.</h2>
+          </div>
+
+          <div class="rm-desk-shell" data-pop data-scroll-3d="desk">
+            <div id="rm-showcase-app" class="rm-desk" data-scroll-surface data-tilt="gentle">
+              <div class="rm-desk__chrome">
+                <div class="rm-desk__dots" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <span class="rm-desk__caption mono">Hold Z + drag text &middot; Click underlined words</span>
+                <span id="rm-status-msg" class="rm-desk__status mono">Hold Z and drag text, or Shift+Z to peel</span>
+              </div>
+
+              <div class="rm-desk__toolbar">
+                <div class="rm-desk__group">
+                  <button id="rm-z-toggle" type="button" class="rm-desk__btn" aria-pressed="false">
+                    Highlight <kbd>Z</kbd>
+                  </button>
+                  <div id="rm-demo-swatches" class="rm-desk__swatches" role="group" aria-label="Editorial ink swatches">
+                    <button type="button" class="rm-sw-btn is-on" data-swatch-btn="amber" aria-pressed="true" aria-label="Warm Amber swatch" title="1: Warm Amber"></button>
+                    <button type="button" class="rm-sw-btn" data-swatch-btn="sage" aria-pressed="false" aria-label="Sage swatch" title="2: Sage"></button>
+                    <button type="button" class="rm-sw-btn" data-swatch-btn="rose" aria-pressed="false" aria-label="Terracotta Rose swatch" title="3: Terracotta Rose"></button>
+                    <button type="button" class="rm-sw-btn" data-swatch-btn="slate" aria-pressed="false" aria-label="Slate Blue swatch" title="4: Slate Blue"></button>
+                    <button type="button" class="rm-sw-btn" data-swatch-btn="sand" aria-pressed="false" aria-label="Ochre Sand swatch" title="5: Ochre Sand"></button>
+                    <button type="button" class="rm-sw-btn" data-swatch-btn="mint" aria-pressed="false" aria-label="Seafoam Mint swatch" title="6: Seafoam Mint"></button>
+                  </div>
+                </div>
+
+                <div class="rm-desk__group">
+                  <button id="rm-define-toggle" type="button" class="rm-desk__btn" aria-pressed="true">
+                    Define
+                  </button>
+                  <div class="rm-desk__segs" role="group" aria-label="Definition depth">
+                    <button type="button" class="rm-desk__seg" data-depth-btn="one_word" aria-pressed="false">One word</button>
+                    <button type="button" class="rm-desk__seg" data-depth-btn="concise" aria-pressed="true">Concise</button>
+                    <button type="button" class="rm-desk__seg" data-depth-btn="comprehensive" aria-pressed="false">Full</button>
+                  </div>
+                </div>
+
+                <div class="rm-desk__group">
+                  <label class="rm-desk__upload">
+                    <input id="rm-drop-input" type="file" accept="application/pdf,.pdf" class="rm-sr-only" />
+                    <span>Open own PDF</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="rm-desk__body">
+                <aside class="rm-desk__rail">
+                  <div class="rm-desk__rail-head">
+                    <label for="rm-lib-search" class="rm-desk__rail-label">Sample PDFs</label>
+                    <span id="rm-rail-count" class="rm-desk__rail-count mono">12 ready</span>
+                  </div>
+                  <div class="rm-desk__search-wrap">
+                    <input id="rm-lib-search" class="rm-desk__search" type="search" placeholder="Filter topics..." autocomplete="off" />
+                  </div>
+                  <ul id="rm-lib-list" class="rm-desk__list" aria-label="Sample documents"></ul>
+                </aside>
+
+                <div id="rm-doc-pane" class="rm-desk__stage">
+                  <article id="rm-paper" class="rm-folio" aria-live="polite"></article>
+                  <aside id="rm-define-card" class="rm-define-card" aria-label="Instant definition card"></aside>
+                  <div id="rm-drop-overlay" class="rm-drop-overlay" hidden>
+                    <strong>Drop your PDF here</strong>
+                    <span>Stages directly in browser OPFS</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="local-first" class="rm-obsidian">
+        <div class="rm-wrap">
+          <div class="rm-obsidian__head" data-pop>
+            <span class="rm-eyebrow rm-eyebrow--light mono">Architecture</span>
+            <h2>Files stay on disk.</h2>
+          </div>
+
+          <div class="rm-pipeline-stage" data-pop>
+            <div class="rm-signal-track" aria-hidden="true">
+              <span class="rm-signal-orb"></span>
+            </div>
+            <div class="rm-pipeline">
+              <div class="rm-pipe-step">
+                <span class="mono">01</span>
+                <strong>Disk PDF</strong>
+                <small>Byte stream</small>
+              </div>
+              <div class="rm-pipe-step rm-pipe-step--accent">
+                <span class="mono">02</span>
+                <strong>Browser OPFS</strong>
+                <small>Zero upload</small>
+              </div>
+              <div class="rm-pipe-step">
+                <span class="mono">03</span>
+                <strong>IndexedDB</strong>
+                <small>Marks &amp; board</small>
+              </div>
+              <div class="rm-pipe-step">
+                <span class="mono">04</span>
+                <strong>Portable Out</strong>
+                <small>MD, Anki, Postgres</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="rm-obsidian__grid">
+            <div class="rm-3d-wrap" data-pop data-scroll-3d="left">
+              <div id="rm-frag-define" class="rm-frag-define" data-scroll-surface data-tilt>
+                <div class="rm-frag-define__head">
+                  <strong>consolidation</strong>
+                  <div class="rm-frag-define__tabs" role="group" aria-label="Definition depth preview">
+                    <button type="button" data-frag-depth="one_word" aria-pressed="false">One word</button>
+                    <button type="button" class="is-on" data-frag-depth="concise" aria-pressed="true">Concise</button>
+                    <button type="button" data-frag-depth="comprehensive" aria-pressed="false">Full</button>
+                  </div>
+                </div>
+                <p id="rm-frag-define-body" class="rm-frag-define__body">The process by which fragile memories become durable.</p>
+                <blockquote id="rm-frag-define-quote" class="rm-frag-define__quote">
+                  <p>Sleep plays an essential role in memory consolidation after study sessions.</p>
+                </blockquote>
+                <div id="rm-frag-define-syn" class="rm-frag-define__syn">
+                  <span>stabilization</span>
+                  <span>integration</span>
+                  <span>reinforcement</span>
+                  <span>retention</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rm-3d-wrap" data-pop data-scroll-3d="right">
+              <div id="rm-frag-toggles" class="rm-frag-toggles" data-scroll-surface data-tilt>
+                <div class="rm-frag-toggles__head">
+                  <span>Workspace Controls</span>
+                  <span class="mono" data-tg-count>3 of 4 on</span>
+                </div>
+                <div class="ui-tg is-active">
+                  <div>
+                    <strong>Local OPFS bytes</strong>
+                    <span>Zero server upload</span>
+                  </div>
+                  <button type="button" class="ui-switch is-on" role="switch" aria-checked="true" aria-label="Local OPFS bytes"></button>
+                </div>
+                <div class="ui-tg">
+                  <div>
+                    <strong>Anki page links</strong>
+                    <span>Jump straight to source</span>
+                  </div>
+                  <button type="button" class="ui-switch is-on" role="switch" aria-checked="true" aria-label="Anki page links"></button>
+                </div>
+                <div class="ui-tg">
+                  <div>
+                    <strong>Rough.js board strokes</strong>
+                    <span>Organic sketches</span>
+                  </div>
+                  <button type="button" class="ui-switch is-on" role="switch" aria-checked="true" aria-label="Rough.js board strokes"></button>
+                </div>
+                <div class="ui-tg">
+                  <div>
+                    <strong>Self-hosted sync</strong>
+                    <span>Optional Hono + Postgres</span>
+                  </div>
+                  <button type="button" class="ui-switch" role="switch" aria-checked="false" aria-label="Self-hosted sync"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rm-stack-pills" aria-label="Supported formats and stack">
+            <span class="rm-stack-pill"><img src="/assets/icons/pdf.svg" loading="lazy" alt="" width="18" height="18" />PDF.js</span>
+            <span class="rm-stack-pill"><img src="/assets/icons/md.svg" loading="lazy" alt="" width="18" height="18" />Markdown</span>
+            <span class="rm-stack-pill"><img src="/assets/icons/obsidian.svg" loading="lazy" alt="" width="18" height="18" />Obsidian</span>
+            <span class="rm-stack-pill"><img src="/assets/icons/notion.svg" loading="lazy" alt="" width="18" height="18" />Notion</span>
+            <span class="rm-stack-pill"><img src="/assets/icons/hono.svg" loading="lazy" alt="" width="18" height="18" />Hono</span>
+            <span class="rm-stack-pill"><img src="/assets/icons/postgres.svg" loading="lazy" alt="" width="18" height="18" />Postgres</span>
+            <span class="rm-stack-pill"><img src="/assets/icons/docker.svg" loading="lazy" alt="" width="18" height="18" />Docker</span>
+            <span class="rm-stack-pill"><img src="/assets/icons/github.svg" loading="lazy" alt="" width="18" height="18" />MIT</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="rm-closing">
+        <div class="rm-wrap rm-closing__inner" data-pop>
+          <h2>Drop a PDF. Start now.</h2>
+          <div class="rm-closing__actions">
+            <a class="rm-btn rm-btn--ink rm-btn--lg" href="/app/">Open Library</a>
+            <a class="rm-btn rm-btn--paper rm-btn--lg" href="https://github.com/Praashon/rulmark" target="_blank" rel="noreferrer">GitHub Source</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="rm-footer">
+      <div class="rm-wrap rm-footer__row">
+        <span class="mono">Rulmark &middot; Local-First PDF Reader &amp; Study Board</span>
+        <div class="rm-footer__links">
+          <a href="/app/">Library</a>
+          <a href="#cinema">Stage</a>
+          <a href="#showcase">Live Desk</a>
+          <a href="https://github.com/Praashon/rulmark" target="_blank" rel="noreferrer">GitHub</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/landing/main.ts"></script>
+  </body>
+</html>
