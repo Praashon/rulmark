@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 72" width="360" height="72" role="img" aria-label="Rulmark">
+  <rect x="2" y="2" width="68" height="68" rx="16" fill="#191815" stroke="#36332c" stroke-width="1.5"/>
+  <rect x="15" y="19" width="42" height="8" rx="4" fill="#f5f3ee"/>
+  <rect x="15" y="32" width="30" height="8" rx="4" fill="#e0a538"/>
+  <rect x="15" y="45" width="19" height="8" rx="4" fill="#56a879"/>
+  <text x="88" y="41" fill="#f5f3ee" font-family="'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="33" font-weight="800" letter-spacing="-0.04em">Rulmark</text>
+  <text x="90" y="58" fill="#a8a49b" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.16em">LOCAL-FIRST PDF STUDIO</text>
+</svg>
