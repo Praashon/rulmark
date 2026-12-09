@@ -1,6 +1,28 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm --filter @rulmark/web build && pnpm --filter @rulmark/api build:vercel",
-  "outputDirectory": "apps/web/dist"
+  "services": {
+    "api": {
+      "root": "apps/api",
+      "framework": "hono",
+      "entrypoint": "src/index.ts"
+    },
+    "web": {
+      "root": "apps/web",
+      "framework": "vite"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "web"
+      }
+    }
+  ]
 }

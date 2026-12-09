@@ -1,10 +1,25 @@
 import { pathToFileURL } from 'node:url';
 import { serve } from '@hono/node-server';
+import { Hono } from 'hono';
 import { createApp } from './app.js';
 
 export { createApp, type CreateAppOptions } from './app.js';
 export { createAuth, getSessionUser } from './auth.js';
 export { createDatabase, type DatabaseDriver } from './db/client.js';
+
+let cachedDefaultApp: Hono | null = null;
+
+function getDefaultApp(): Hono {
+  if (!cachedDefaultApp) {
+    cachedDefaultApp = createApp();
+  }
+  return cachedDefaultApp;
+}
+
+const defaultApp = new Hono();
+defaultApp.all('*', (c) => getDefaultApp().fetch(c.req.raw));
+
+export default defaultApp;
 
 function isDirectEntrypoint(): boolean {
   if (process.env.VITEST) {

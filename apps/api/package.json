@@ -6,7 +6,6 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc --noEmit",
-    "build:vercel": "node scripts/build-vercel.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
@@ -23,7 +22,6 @@
   "devDependencies": {
     "@types/node": "^22.13.10",
     "drizzle-kit": "^0.30.5",
-    "esbuild": "^0.25.12",
     "tsx": "^4.19.3",
     "typescript": "^5.8.2",
     "vitest": "^3.0.9"
