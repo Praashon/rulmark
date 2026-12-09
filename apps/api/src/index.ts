@@ -17,7 +17,15 @@ function getDefaultApp(): Hono {
 }
 
 const defaultApp = new Hono();
-defaultApp.all('*', (c) => getDefaultApp().fetch(c.req.raw));
+defaultApp.all('*', async (c) => {
+  try {
+    return await getDefaultApp().fetch(c.req.raw);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'API initialization failed';
+    console.error('[rulmark-api] Request failed:', err);
+    return c.json({ error: message }, 500);
+  }
+});
 
 export default defaultApp;
 

@@ -35,11 +35,27 @@ export interface CreateDatabaseOptions {
   url?: string;
 }
 
-function resolveDriver(explicit?: DatabaseDriver): DatabaseDriver {
+function resolveDriver(
+  explicit?: DatabaseDriver,
+  explicitUrl?: string,
+): DatabaseDriver {
   if (explicit === 'postgres' || explicit === 'sqlite') {
     return explicit;
   }
-  return process.env.DATABASE_DRIVER === 'postgres' ? 'postgres' : 'sqlite';
+  if (process.env.DATABASE_DRIVER === 'postgres') {
+    return 'postgres';
+  }
+  if (process.env.DATABASE_DRIVER === 'sqlite') {
+    return 'sqlite';
+  }
+  const candidateUrl = explicitUrl ?? process.env.DATABASE_URL ?? '';
+  if (
+    candidateUrl.startsWith('postgres://') ||
+    candidateUrl.startsWith('postgresql://')
+  ) {
+    return 'postgres';
+  }
+  return 'sqlite';
 }
 
 function ensureSqliteDirectory(url: string): boolean {
@@ -60,7 +76,7 @@ function ensureSqliteDirectory(url: string): boolean {
 export function createDatabase(
   options: CreateDatabaseOptions = {},
 ): AppDatabase {
-  const driver = resolveDriver(options.driver);
+  const driver = resolveDriver(options.driver, options.url);
 
   if (driver === 'postgres') {
     const url = options.url ?? process.env.DATABASE_URL;
@@ -81,6 +97,11 @@ export function createDatabase(
   }
 
   const url = options.url ?? process.env.DATABASE_URL ?? 'file:./data/rulmark.db';
+  if (process.env.VERCEL === '1') {
+    throw new Error(
+      'SQLite file storage is not available on Vercel. Set DATABASE_DRIVER=postgres and DATABASE_URL in Vercel Environment Variables.',
+    );
+  }
   const isFileBacked = ensureSqliteDirectory(url);
   const require = createRequire(import.meta.url);
   const { createClient } = require('@libsql/client') as typeof import('@libsql/client');

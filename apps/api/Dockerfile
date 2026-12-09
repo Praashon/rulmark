@@ -9,6 +9,7 @@ COPY packages/shared ./packages/shared
 COPY apps/api ./apps/api
 
 RUN pnpm install --frozen-lockfile --filter @rulmark/api...
+RUN pnpm --filter @rulmark/shared build
 RUN mkdir -p /app/apps/api/data
 
 ENV NODE_ENV=production

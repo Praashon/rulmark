@@ -3,7 +3,8 @@
   "services": {
     "api": {
       "root": "apps/api",
-      "framework": "hono"
+      "framework": "hono",
+      "buildCommand": "pnpm --filter @rulmark/shared build"
     },
     "web": {
       "root": "apps/web",

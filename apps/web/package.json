@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "predev": "node scripts/copy-pdfjs.mjs",
+    "predev": "pnpm --filter @rulmark/shared build && node scripts/copy-pdfjs.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/copy-pdfjs.mjs",
+    "prebuild": "pnpm --filter @rulmark/shared build && node scripts/copy-pdfjs.mjs",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
