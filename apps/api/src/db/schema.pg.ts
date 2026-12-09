@@ -19,7 +19,7 @@ import {
 } from 'drizzle-orm/pg-core';
 
 export const user = pgTable('user', {
-  id: text('id').primaryKey(),
+  id: text('id').primaryKey().notNull(),
   name: text('name').notNull(),
   email: text('email').notNull().unique(),
   emailVerified: boolean('email_verified').notNull().default(false),
@@ -29,7 +29,7 @@ export const user = pgTable('user', {
 });
 
 export const session = pgTable('session', {
-  id: text('id').primaryKey(),
+  id: text('id').primaryKey().notNull(),
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   token: text('token').notNull().unique(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
@@ -42,7 +42,7 @@ export const session = pgTable('session', {
 });
 
 export const account = pgTable('account', {
-  id: text('id').primaryKey(),
+  id: text('id').primaryKey().notNull(),
   accountId: text('account_id').notNull(),
   providerId: text('provider_id').notNull(),
   userId: text('user_id')
@@ -64,7 +64,7 @@ export const account = pgTable('account', {
 });
 
 export const verification = pgTable('verification', {
-  id: text('id').primaryKey(),
+  id: text('id').primaryKey().notNull(),
   identifier: text('identifier').notNull(),
   value: text('value').notNull(),
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
@@ -75,6 +75,7 @@ export const verification = pgTable('verification', {
 export const syncCounters = pgTable('sync_counters', {
   userId: text('user_id')
     .primaryKey()
+    .notNull()
     .references(() => user.id, { onDelete: 'cascade' }),
   currentVersion: integer('current_version').notNull().default(0),
 });
@@ -387,7 +388,7 @@ export const remoteBlobs = pgTable(
 export const boardShares = pgTable(
   'board_shares',
   {
-    shareId: text('share_id').primaryKey(),
+    shareId: text('share_id').primaryKey().notNull(),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),

@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
 import type { Client } from '@libsql/client';
 import { neon } from '@neondatabase/serverless';
-import { type LibSQLDatabase, drizzle as drizzleLibsql } from 'drizzle-orm/libsql';
+import type { LibSQLDatabase } from 'drizzle-orm/libsql';
 import { type NeonHttpDatabase, drizzle as drizzleNeon } from 'drizzle-orm/neon-http';
 import { bootstrapSqliteSchema } from './bootstrap.js';
 import { pgSchema } from './schema.pg.js';
@@ -104,7 +104,10 @@ export function createDatabase(
   }
   const isFileBacked = ensureSqliteDirectory(url);
   const require = createRequire(import.meta.url);
-  const { createClient } = require('@libsql/client') as typeof import('@libsql/client');
+  const libsqlPkg = ['@libsql', 'client'].join('/');
+  const drizzleLibsqlPkg = ['drizzle-orm', 'libsql'].join('/');
+  const { createClient } = require(libsqlPkg) as typeof import('@libsql/client');
+  const { drizzle: drizzleLibsql } = require(drizzleLibsqlPkg) as typeof import('drizzle-orm/libsql');
   const client = createClient({ url });
   const db = drizzleLibsql(client, { schema: sqliteSchema });
   const ready = bootstrapSqliteSchema(client, isFileBacked);
