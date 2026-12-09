@@ -211,59 +211,6 @@ pnpm build
 
 ---
 
-## Configuration
-
-Environment variables for `@rulmark/api` (see `.env.example`):
-
-| Variable | Default | Description |
-| --- | --- | --- |
-| `DATABASE_DRIVER` | `sqlite` | Persistence driver (`sqlite` or `postgres`) |
-| `DATABASE_URL` | `file:./data/rulmark.db` | LibSQL file/remote URL or Postgres connection string |
-| `BETTER_AUTH_SECRET` | `change-me-in-production-min-32-chars` | Secret used by Better Auth to sign session tokens (32+ chars in production) |
-| `BETTER_AUTH_URL` | `http://localhost:8787` | Public base URL of the authentication & sync API |
-| `WEB_ORIGIN` | `http://localhost:5173` | Comma-separated list of allowed CORS origins |
-| `GITHUB_CLIENT_ID` | `""` | Optional GitHub OAuth client ID |
-| `GITHUB_CLIENT_SECRET` | `""` | Optional GitHub OAuth client secret |
-| `PORT` | `8787` | HTTP server port for `@rulmark/api` |
-| `BLOB_STORAGE_DIR` | `./data/blobs` | Directory for encrypted local blob storage when S3/R2 is not configured |
-| `S3_ENDPOINT` | `""` | Optional S3-compatible or Cloudflare R2 endpoint URL for presigned PDF blob uploads |
-| `S3_BUCKET` | `""` | Optional S3/R2 bucket name |
-| `S3_REGION` | `auto` | S3/R2 signing region |
-| `S3_ACCESS_KEY_ID` | `""` | Optional S3/R2 access key ID |
-| `S3_SECRET_ACCESS_KEY` | `""` | Optional S3/R2 secret access key |
-
----
-
-## Deployment
-
-### Docker Self-Hosting
-
-Run the full production stack (Caddy serving the built Vite MPA and reverse-proxying `/api/*` to the Hono API with persistent SQLite storage):
-
-```bash
-BETTER_AUTH_SECRET="$(openssl rand -hex 32)" docker compose up --build -d
-```
-
-Open `http://localhost:8080`. SQLite data is persisted in the `rulmark_data` volume mounted at `/app/apps/api/data`.
-
-To enable GitHub OAuth, provide `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in `.env` and set your GitHub OAuth callback URL to `<BETTER_AUTH_URL>/api/auth/callback/github`.
-
-### Cloud Deployment (Cloudflare Pages + Neon Postgres)
-
-1. **Provision Neon Postgres**:
-   Create a database project at Neon, copy the pooled `DATABASE_URL` (`postgresql://...?sslmode=require`), and push the PostgreSQL schema:
-   ```bash
-   DATABASE_DRIVER=postgres DATABASE_URL="postgresql://..." pnpm --filter @rulmark/api exec drizzle-kit push
-   ```
-2. **Deploy `@rulmark/api`**:
-   Deploy `apps/api/Dockerfile` to your container host with `DATABASE_DRIVER=postgres`, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, and `WEB_ORIGIN` configured.
-3. **Deploy `@rulmark/web` to Cloudflare Pages**:
-   - **Build command**: `pnpm install --frozen-lockfile && pnpm --filter @rulmark/web build`
-   - **Build output directory**: `apps/web/dist`
-   - Configure the API base URL in the workspace Sync settings, or route `/api/*` through a reverse proxy to your API origin.
-
----
-
 ## HTTP API Reference
 
 | Method & Path | Description |
