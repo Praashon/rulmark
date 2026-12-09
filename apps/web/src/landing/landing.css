@@ -559,6 +559,10 @@ kbd {
   border-color: rgba(255, 255, 255, 0.25);
 }
 
+section[id] {
+  scroll-margin-top: 76px;
+}
+
 .rm-cinema {
   position: relative;
   height: 290vh;
@@ -1019,8 +1023,11 @@ kbd {
     position: relative;
     top: 0;
     height: auto;
+    overflow: visible;
+    padding: 20px 0 28px;
   }
   .rm-cstage {
+    --hl-sweep: 1;
     height: auto;
     display: grid;
     gap: 16px;
@@ -1029,28 +1036,72 @@ kbd {
   .rm-cstage__card,
   .rm-cstage__pdf,
   .rm-cstage__board,
+  .rm-cstage__orbit,
+  .rm-cstage[data-phase] .rm-cstage__pdf,
+  .rm-cstage[data-phase] .rm-cstage__board,
+  .rm-cstage[data-phase] .rm-cstage__orbit {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+    inset: auto;
+    width: 100%;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+  .rm-cpop-define,
+  .rm-cstage[data-phase] .rm-cpop-define {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    margin: 0 16px 16px;
+    width: auto;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .rm-cactor-cursor {
+    display: none;
+  }
+  .rm-cboard__path,
+  .rm-cboard__head {
+    stroke-dashoffset: 0;
+  }
+  .rm-cnode--excerpt,
+  .rm-cnode--sticky,
+  .rm-cstage[data-phase] .rm-cnode--excerpt,
+  .rm-cstage[data-phase] .rm-cnode--sticky {
+    transform: none;
+  }
   .rm-cstage__orbit {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 540px) {
+  .rm-cboard__canvas {
+    height: auto;
+    display: grid;
+    gap: 12px;
+    padding: 14px;
+  }
+  .rm-cboard__wire,
+  .rm-cactor-pen {
+    display: none;
+  }
+  .rm-cnode {
     position: relative;
     left: auto;
     right: auto;
     top: auto;
     bottom: auto;
     width: 100%;
-    opacity: 1;
-    pointer-events: auto;
-    transform: none;
   }
-  .rm-cpop-define {
-    position: relative;
-    right: auto;
-    bottom: auto;
-    margin: 0 18px 18px;
-    width: auto;
-    opacity: 1;
-    transform: none;
-  }
-  .rm-cstage__orbit {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .rm-cboard__bar {
+    flex-wrap: wrap;
+    gap: 6px;
   }
 }
 
@@ -1487,14 +1538,16 @@ kbd {
 
 @media (max-width: 960px) {
   .rm-desk__body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .rm-desk__rail {
+    min-width: 0;
     border-right: 0;
     border-bottom: 1px solid var(--rm-line);
   }
   .rm-desk__stage {
-    grid-template-columns: 1fr;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
     padding: 16px;
   }
 }
@@ -1601,6 +1654,92 @@ kbd {
 @media (max-width: 860px) {
   .rm-obsidian__grid {
     grid-template-columns: 1fr;
+  }
+  [data-scroll-3d] {
+    perspective: none;
+  }
+  [data-scroll-surface] {
+    transform: none !important;
+    will-change: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .rm-hero {
+    padding: 30px 0 24px;
+  }
+  .rm-hero__wrap {
+    padding-block: 16px 24px;
+  }
+  .rm-hero__title {
+    font-size: clamp(36px, 10.5vw, 86px);
+  }
+  .rm-showcase {
+    padding: 48px 0 60px;
+  }
+  .rm-desk__chrome {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .rm-desk__status {
+    margin-left: 0;
+    width: 100%;
+  }
+  .rm-desk__toolbar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .rm-desk__list {
+    display: flex;
+    overflow-x: auto;
+    gap: 8px;
+    padding: 8px 12px 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .rm-desk__list > li {
+    flex: 0 0 210px;
+  }
+  .rm-desk__stage {
+    padding: 12px;
+    gap: 12px;
+  }
+  .rm-folio {
+    padding: 16px;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .rm-paper__title {
+    font-size: 20px;
+  }
+  .rm-define-card {
+    padding: 14px;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .rm-define-card__head {
+    flex-wrap: wrap;
+  }
+  .rm-obsidian {
+    padding: 56px 0;
+  }
+  .rm-frag-define,
+  .rm-frag-toggles {
+    padding: 16px;
+  }
+  .rm-frag-define__tabs {
+    flex-wrap: wrap;
+  }
+  .rm-closing {
+    padding: 56px 0;
+  }
+  .rm-closing__actions {
+    justify-content: center;
+  }
+  .rm-footer__links {
+    flex-wrap: wrap;
+    gap: 12px 18px;
   }
 }
 

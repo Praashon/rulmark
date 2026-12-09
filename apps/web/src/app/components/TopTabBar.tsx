@@ -101,12 +101,13 @@ export const TopTabBar: React.FC = () => {
 
       <button
         type="button"
-        className={`rm-btn rm-btn--sm ${view === 'library' ? 'rm-btn--active' : 'rm-btn--ghost'}`}
+        className={`rm-btn rm-btn--sm rm-topbar__library-btn ${view === 'library' ? 'rm-btn--active' : 'rm-btn--ghost'}`}
         onClick={() => setView('library')}
         title="Library Home"
+        aria-label="Library Home"
       >
         <Home size={14} />
-        <span>Library</span>
+        <span className="rm-topbar__label">Library</span>
       </button>
 
       <div className="rm-tabs" role="tablist" aria-label="Open documents">
@@ -158,9 +159,10 @@ export const TopTabBar: React.FC = () => {
           className="rm-btn rm-btn--sm"
           onClick={() => setCommandPaletteOpen(true)}
           title="Quick Switcher (Ctrl+K)"
+          aria-label="Quick Switcher (Ctrl+K)"
         >
           <Search size={13} />
-          <span>Switch</span>
+          <span className="rm-topbar__label">Switch</span>
           <kbd className="rm-kbd">Ctrl+K</kbd>
         </button>
 
@@ -170,9 +172,10 @@ export const TopTabBar: React.FC = () => {
           onClick={toggleInstantDefine}
           aria-pressed={instantDefineEnabled}
           title="Toggle Instant Define [D]"
+          aria-label="Toggle Instant Define [D]"
         >
           <Sparkles size={13} />
-          <span>Define</span>
+          <span className="rm-topbar__label">Define</span>
           <kbd className="rm-kbd">D</kbd>
         </button>
 
@@ -194,9 +197,10 @@ export const TopTabBar: React.FC = () => {
             }}
             aria-pressed={inkTool !== 'none'}
             title="Toggle Page Ink Drawing [I]"
+            aria-label="Toggle Page Ink Drawing [I]"
           >
             <PenTool size={13} />
-            <span>Draw</span>
+            <span className="rm-topbar__label">Draw</span>
             <kbd className="rm-kbd">I</kbd>
           </button>
         )}
@@ -207,9 +211,10 @@ export const TopTabBar: React.FC = () => {
           onClick={cycleBoardMode}
           aria-pressed={boardMode !== 'closed'}
           title="Cycle Study Board (Split / Full / Closed) [W]"
+          aria-label="Cycle Study Board (Split / Full / Closed) [W]"
         >
           <Columns2 size={13} />
-          <span>
+          <span className="rm-topbar__label">
             {boardMode === 'split'
               ? 'Board: Split'
               : boardMode === 'full'
@@ -224,9 +229,10 @@ export const TopTabBar: React.FC = () => {
           className={`rm-btn rm-btn--sm ${flashcardsOpen ? 'rm-btn--active' : ''}`}
           onClick={() => setFlashcardsOpen(true)}
           title="Spaced Repetition Flashcard Review"
+          aria-label="Spaced Repetition Flashcard Review"
         >
           <GraduationCap size={13} />
-          <span>Review</span>
+          <span className="rm-topbar__label">Review</span>
           {dueCount > 0 && <span className="rm-badge">{dueCount}</span>}
         </button>
 
@@ -244,7 +250,7 @@ export const TopTabBar: React.FC = () => {
 
         <button
           type="button"
-          className="rm-btn rm-btn--icon rm-btn--ghost"
+          className="rm-btn rm-btn--icon rm-btn--ghost rm-topbar__shortcuts-btn"
           onClick={() => setShortcutsOpen(true)}
           title="Keyboard Shortcuts (?)"
           aria-label="Keyboard Shortcuts"

@@ -121,16 +121,7 @@ export const ShortcutSheet: React.FC = () => {
                 {group.items.map(([keys, desc]) => (
                   <div
                     key={keys + desc}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: 12,
-                      padding: '6px 10px',
-                      borderRadius: 6,
-                      background: 'var(--rm-paper)',
-                      border: '1px solid var(--rm-border)',
-                    }}
+                    className="rm-shortcut-row"
                   >
                     <span style={{ fontSize: 13 }}>{desc}</span>
                     <kbd className="rm-kbd">{keys}</kbd>

@@ -164,8 +164,22 @@ export const ReaderView: React.FC = () => {
   const [docReady, setDocReady] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [basePageSize, setBasePageSize] = useState<{ w: number; h: number }>({ w: 612, h: 792 });
-  const [viewportWidth, setViewportWidth] = useState(860);
-  const [viewportHeight, setViewportHeight] = useState(720);
+  const [viewportWidth, setViewportWidth] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth : 860,
+  );
+  const [viewportHeight, setViewportHeight] = useState(() =>
+    typeof window !== 'undefined' ? window.innerHeight : 720,
+  );
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 768px)').matches
+      : false,
+  );
+  const [isCompactSidebar, setIsCompactSidebar] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 900px)').matches
+      : false,
+  );
   const [outline, setOutline] = useState<OutlineNode[]>([]);
   const [pinnedDragPage, setPinnedDragPage] = useState<number | null>(null);
   const [pageInput, setPageInput] = useState(String(activePage));
@@ -208,6 +222,23 @@ export const ReaderView: React.FC = () => {
   }, [editingNoteHighlightId]);
 
   useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mobileMq = window.matchMedia('(max-width: 768px)');
+    const sidebarMq = window.matchMedia('(max-width: 900px)');
+    const updateMedia = () => {
+      setIsMobile(mobileMq.matches);
+      setIsCompactSidebar(sidebarMq.matches);
+    };
+    updateMedia();
+    mobileMq.addEventListener('change', updateMedia);
+    sidebarMq.addEventListener('change', updateMedia);
+    return () => {
+      mobileMq.removeEventListener('change', updateMedia);
+      sidebarMq.removeEventListener('change', updateMedia);
+    };
+  }, []);
+
+  useEffect(() => {
     const el = scrollContainerRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver((entries) => {
@@ -219,7 +250,7 @@ export const ReaderView: React.FC = () => {
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [boardMode]);
+  }, [boardMode, isMobile]);
 
   useEffect(() => {
     if (!activeDoc) return;
@@ -260,29 +291,38 @@ export const ReaderView: React.FC = () => {
     };
   }, [activeDocId]);
 
+  const isNarrowViewport = viewportWidth < 600;
+
   const effectiveScale = useMemo(() => {
     if (zoomMode === 'fit-width') {
-      const avail = Math.max(240, viewportWidth - (viewMode === 'dual' ? 92 : 68));
-      const targetW = viewMode === 'dual' ? avail / 2 : avail;
+      const effectiveDual = viewMode === 'dual' && !isNarrowViewport;
+      const gutter = isNarrowViewport ? 4 : effectiveDual ? 92 : 68;
+      const avail = Math.max(200, viewportWidth - gutter);
+      const targetW = effectiveDual ? avail / 2 : avail;
       return Math.max(0.4, Math.min(2.6, targetW / Math.max(1, basePageSize.w)));
     }
     if (zoomMode === 'fit-page') {
-      const availH = Math.max(260, viewportHeight - 40);
-      const availW = Math.max(240, viewportWidth - 68);
+      const availH = Math.max(220, viewportHeight - (isNarrowViewport ? 20 : 40));
+      const availW = Math.max(200, viewportWidth - (isNarrowViewport ? 4 : 68));
       return Math.max(
         0.4,
         Math.min(2.6, Math.min(availH / Math.max(1, basePageSize.h), availW / Math.max(1, basePageSize.w))),
       );
     }
     return zoomScale;
-  }, [zoomMode, zoomScale, viewportWidth, viewportHeight, basePageSize, viewMode]);
+  }, [zoomMode, zoomScale, viewportWidth, viewportHeight, basePageSize, viewMode, isNarrowViewport]);
 
   const pageWidth = Math.max(1, Math.floor(basePageSize.w * effectiveScale));
   const exactScale = pageWidth / Math.max(1, basePageSize.w);
   const pageHeight = Math.max(1, Math.floor(basePageSize.h * exactScale));
   const pageGap = settings.reading.pageGapPx;
   const pageCount = activeDoc?.pageCount ?? 1;
-  const virtualInnerWidth = Math.max(Math.max(0, viewportWidth - 48), pageWidth + 24);
+  const virtualInnerWidth = Math.max(
+    Math.max(0, viewportWidth - (isNarrowViewport ? 0 : 48)),
+    pageWidth + (isNarrowViewport ? 0 : 24),
+  );
+  const scrollPadTop = isNarrowViewport ? 10 : 18;
+  const scrollPadHoriz = isNarrowViewport ? 16 : 48;
 
   const [settledRenderScale, setSettledRenderScale] = useState(exactScale);
   const wheelZoomActiveRef = useRef(false);
@@ -370,7 +410,7 @@ export const ReaderView: React.FC = () => {
           el.scrollLeft,
           el.scrollWidth,
           el.clientWidth,
-          18,
+          scrollPadTop,
           prevLayout.pageWidth,
           prevLayout.pageHeight,
           prevLayout.pageGap,
@@ -397,13 +437,13 @@ export const ReaderView: React.FC = () => {
     if (!isResizingSplit) return;
     const prevCursor = document.body.style.cursor;
     const prevSelect = document.body.style.userSelect;
-    document.body.style.cursor = 'col-resize';
+    document.body.style.cursor = isMobile ? 'row-resize' : 'col-resize';
     document.body.style.userSelect = 'none';
     return () => {
       document.body.style.cursor = prevCursor;
       document.body.style.userSelect = prevSelect;
     };
-  }, [isResizingSplit]);
+  }, [isResizingSplit, isMobile]);
 
   const handleSplitPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || !splitContainerRef.current) return;
@@ -412,7 +452,9 @@ export const ReaderView: React.FC = () => {
     setIsResizingSplit(true);
 
     const onMove = (ev: PointerEvent) => {
-      const ratio = (ev.clientX - rect.left) / Math.max(1, rect.width);
+      const ratio = isMobile
+        ? (ev.clientY - rect.top) / Math.max(1, rect.height)
+        : (ev.clientX - rect.left) / Math.max(1, rect.width);
       setBoardSplitRatio(ratio);
     };
     const onUp = () => {
@@ -484,7 +526,7 @@ export const ReaderView: React.FC = () => {
           el.scrollLeft,
           el.scrollWidth,
           el.clientWidth,
-          18,
+          scrollPadTop,
           prev.pageWidth,
           prev.pageHeight,
           prev.pageGap,
@@ -495,13 +537,13 @@ export const ReaderView: React.FC = () => {
       pendingZoomAnchorRef.current = null;
 
       const newTotalHeight = pageCount * (pageHeight + pageGap);
-      const newScrollWidth = Math.max(el.clientWidth, virtualInnerWidth + 48);
+      const newScrollWidth = Math.max(el.clientWidth, virtualInnerWidth + scrollPadHoriz);
       const { scrollTop, scrollLeft } = restoreContinuousAnchor(
         anchor,
         pageWidth,
         pageHeight,
         pageGap,
-        18,
+        scrollPadTop,
         newScrollWidth,
         el.clientWidth,
         el.clientHeight,
@@ -1127,7 +1169,7 @@ export const ReaderView: React.FC = () => {
 
     if (viewMode === 'single' || viewMode === 'dual') {
       const pagesToShow =
-        viewMode === 'dual' && activePage + 1 <= pageCount
+        viewMode === 'dual' && !isNarrowViewport && activePage + 1 <= pageCount
           ? [activePage, activePage + 1]
           : [activePage];
 
@@ -1231,8 +1273,15 @@ export const ReaderView: React.FC = () => {
           <button
             type="button"
             className={`rm-btn rm-btn--sm ${leftSidebar !== 'closed' ? 'rm-btn--active' : 'rm-btn--ghost'}`}
-            onClick={() => setLeftSidebar(leftSidebar === 'closed' ? 'toc' : 'closed')}
+            onClick={() => {
+              const next = leftSidebar === 'closed' ? 'toc' : 'closed';
+              if (next !== 'closed' && isCompactSidebar) {
+                setRightSidebar('closed');
+              }
+              setLeftSidebar(next);
+            }}
             title="Toggle Navigation Sidebar [T]"
+            aria-label="Toggle Navigation Sidebar [T]"
           >
             <ListTree size={14} />
           </button>
@@ -1312,7 +1361,7 @@ export const ReaderView: React.FC = () => {
           </button>
           <button
             type="button"
-            className={`rm-btn rm-btn--sm ${zoomMode === 'fit-page' ? 'rm-btn--active' : 'rm-btn--ghost'}`}
+            className={`rm-btn rm-btn--sm rm-reader-toolbar__fit-page ${zoomMode === 'fit-page' ? 'rm-btn--active' : 'rm-btn--ghost'}`}
             onClick={() => setZoom('fit-page', 1)}
             title="Fit Page"
           >
@@ -1351,9 +1400,12 @@ export const ReaderView: React.FC = () => {
               });
             }}
             title="Toggle Highlight Mode (or hold Z while dragging)"
+            aria-label="Toggle Highlight Mode"
           >
             <Highlighter size={13} />
-            <span>{zEraseActive ? 'Peel' : zModeActive || zHoldActive ? 'Highlighting' : 'Highlight'}</span>
+            <span className="rm-reader-toolbar__label">
+              {zEraseActive ? 'Peel' : zModeActive || zHoldActive ? 'Highlighting' : 'Highlight'}
+            </span>
             <kbd className="rm-kbd">Z</kbd>
           </button>
 
@@ -1368,9 +1420,10 @@ export const ReaderView: React.FC = () => {
               setZState({ zAreaActive: nextArea, zModeActive: nextArea, zEraseActive: false });
             }}
             title="Area Box Highlight [A]"
+            aria-label="Area Box Highlight [A]"
           >
             <Crop size={13} />
-            <span>Area</span>
+            <span className="rm-reader-toolbar__label">Area</span>
           </button>
 
           <button
@@ -1391,7 +1444,7 @@ export const ReaderView: React.FC = () => {
 
         <div className="rm-reader-toolbar__group">
           <select
-            className="rm-select"
+            className="rm-select rm-reader-toolbar__view-select"
             style={{ padding: '3px 6px', fontSize: 12 }}
             value={viewMode}
             onChange={(e) => setViewMode(e.target.value as ReaderViewMode)}
@@ -1410,6 +1463,7 @@ export const ReaderView: React.FC = () => {
             className={`rm-btn rm-btn--icon ${isCurrentPageBookmarked ? 'rm-btn--active' : 'rm-btn--ghost'}`}
             onClick={() => void toggleBookmarkForPage(activePage)}
             title="Bookmark this page"
+            aria-label="Bookmark this page"
           >
             <Bookmark size={14} />
           </button>
@@ -1422,6 +1476,7 @@ export const ReaderView: React.FC = () => {
               window.setTimeout(() => searchInputRef.current?.focus(), 20);
             }}
             title="Search inside PDF (Ctrl+F)"
+            aria-label="Search inside PDF"
           >
             <Search size={14} />
           </button>
@@ -1429,18 +1484,36 @@ export const ReaderView: React.FC = () => {
           <button
             type="button"
             className={`rm-btn rm-btn--sm ${rightSidebar !== 'closed' ? 'rm-btn--active' : 'rm-btn--ghost'}`}
-            onClick={() =>
-              setRightSidebar(rightSidebar === 'closed' ? 'annotations' : 'closed')
-            }
+            onClick={() => {
+              const next = rightSidebar === 'closed' ? 'annotations' : 'closed';
+              if (next !== 'closed' && isCompactSidebar) {
+                setLeftSidebar('closed');
+              }
+              setRightSidebar(next);
+            }}
             title="Toggle Highlights & Vocab Sidebar"
+            aria-label="Toggle Highlights & Vocab Sidebar"
           >
             <FileText size={13} />
-            <span>Notes ({highlights.filter((h) => h.deletedAt === null).length})</span>
+            <span className="rm-reader-toolbar__label">Notes</span>
+            <span className="rm-mono">
+              ({highlights.filter((h) => h.deletedAt === null).length})
+            </span>
           </button>
         </div>
       </div>
 
       <div className="rm-reader-body">
+        {(leftSidebar !== 'closed' || rightSidebar !== 'closed') && viewMode !== 'zen' && (
+          <div
+            className="rm-mobile-backdrop rm-reader-sidebar-backdrop"
+            onClick={() => {
+              setLeftSidebar('closed');
+              setRightSidebar('closed');
+            }}
+            aria-hidden="true"
+          />
+        )}
         {renderSidebarLeft()}
 
         <div ref={splitContainerRef} className="rm-board-split">
@@ -1450,18 +1523,23 @@ export const ReaderView: React.FC = () => {
             onPointerEnter={() => setActivePane('reader')}
             style={
               boardMode === 'split'
-                ? { flex: `0 0 ${Math.round(boardSplitRatio * 1000) / 10}%`, minWidth: 260 }
+                ? isMobile
+                  ? {
+                      flex: `0 0 ${Math.round(boardSplitRatio * 1000) / 10}%`,
+                      minHeight: 160,
+                      minWidth: 0,
+                    }
+                  : { flex: `0 0 ${Math.round(boardSplitRatio * 1000) / 10}%`, minWidth: 260 }
                 : undefined
             }
           >
             {docSearchOpen && (
               <div className="rm-doc-search">
-                <Search size={13} style={{ color: 'var(--rm-muted)' }} />
+                <Search size={13} style={{ color: 'var(--rm-muted)', flexShrink: 0 }} />
                 <input
                   ref={searchInputRef}
                   type="search"
-                  className="rm-input"
-                  style={{ width: 180, padding: '3px 8px', fontSize: 12 }}
+                  className="rm-input rm-doc-search__input"
                   placeholder="Find in PDF..."
                   value={docSearchQuery}
                   onChange={(e) => void runDocSearch(e.target.value)}
@@ -1659,7 +1737,7 @@ export const ReaderView: React.FC = () => {
               <div
                 className={`rm-split-handle ${isResizingSplit ? 'is-dragging' : ''}`}
                 role="separator"
-                aria-orientation="vertical"
+                aria-orientation={isMobile ? 'horizontal' : 'vertical'}
                 aria-label="Resize PDF and Study Board split"
                 aria-valuenow={Math.round(boardSplitRatio * 100)}
                 aria-valuemin={24}
@@ -1668,10 +1746,12 @@ export const ReaderView: React.FC = () => {
                 onPointerDown={handleSplitPointerDown}
                 onDoubleClick={() => setBoardSplitRatio(0.54)}
                 onKeyDown={(e) => {
-                  if (e.key === 'ArrowLeft') {
+                  const prevKey = isMobile ? 'ArrowUp' : 'ArrowLeft';
+                  const nextKey = isMobile ? 'ArrowDown' : 'ArrowRight';
+                  if (e.key === prevKey) {
                     e.preventDefault();
                     setBoardSplitRatio(boardSplitRatio - 0.04);
-                  } else if (e.key === 'ArrowRight') {
+                  } else if (e.key === nextKey) {
                     e.preventDefault();
                     setBoardSplitRatio(boardSplitRatio + 0.04);
                   }
@@ -1697,10 +1777,10 @@ export const ReaderView: React.FC = () => {
 
       {selectionBar && (() => {
         const vw = typeof window !== 'undefined' ? window.innerWidth : 1200;
-        const barW = selectionBarRef.current?.offsetWidth ?? 356;
+        const barW = Math.min(selectionBarRef.current?.offsetWidth ?? 340, vw - 16);
         const barH = selectionBarRef.current?.offsetHeight ?? 38;
         const centerX = selectionBar.rect.left + selectionBar.rect.width / 2;
-        const left = Math.max(12, Math.min(vw - barW - 12, centerX - barW / 2));
+        const left = Math.max(8, Math.min(vw - barW - 8, centerX - barW / 2));
         const flipBelow = selectionBar.rect.top < 56;
         const top = flipBelow
           ? selectionBar.rect.bottom + 10
@@ -1799,11 +1879,14 @@ export const ReaderView: React.FC = () => {
         );
       })()}
 
-      {microPopover && (
+      {microPopover && (() => {
+        const vw = typeof window !== 'undefined' ? window.innerWidth : 1200;
+        const estW = Math.min(340, vw - 16);
+        return (
         <div
           className="rm-micro-popover"
           style={{
-            left: Math.max(12, Math.min(window.innerWidth - 360, microPopover.x - 120)),
+            left: Math.max(8, Math.min(vw - estW - 8, microPopover.x - estW / 2)),
             top: Math.max(52, microPopover.y - 48),
           }}
           onClick={(e) => e.stopPropagation()}
@@ -1902,7 +1985,8 @@ export const ReaderView: React.FC = () => {
             <Trash2 size={12} />
           </button>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 };

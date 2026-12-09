@@ -46,10 +46,10 @@ export const InstantDefinePopover: React.FC = () => {
 
   if (!definePopover) return null;
 
-  const width = 356;
-  const clearance = 16;
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1200;
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+  const width = Math.min(356, vw - 24);
+  const clearance = 16;
   const popH = measuredHeight;
 
   const stageEl =
@@ -115,7 +115,7 @@ export const InstantDefinePopover: React.FC = () => {
     <aside
       ref={popoverRef}
       className="rm-popover"
-      style={{ left, top, width }}
+      style={{ left, top, width, maxHeight: Math.max(200, vh - 72), overflowY: 'auto' }}
       role="dialog"
       aria-label={`Definition for ${definePopover.term}`}
     >

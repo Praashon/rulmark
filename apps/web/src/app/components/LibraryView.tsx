@@ -13,9 +13,11 @@ import {
   Plus,
   RefreshCw,
   Search,
+  SlidersHorizontal,
   Table2,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react';
 import type {
   CollectionRecord,
@@ -132,7 +134,10 @@ export const LibraryView: React.FC = () => {
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const [containerWidth, setContainerWidth] = useState(960);
+  const [containerWidth, setContainerWidth] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth : 960,
+  );
+  const [mobileRailOpen, setMobileRailOpen] = useState(false);
 
   const refreshLibrary = useCallback(async () => {
     const [allDocs, allCollections, allLinks, allMounts, usage] = await Promise.all([
@@ -419,7 +424,32 @@ export const LibraryView: React.FC = () => {
         }
       }}
     >
-      <aside className="rm-library__rail" aria-label="Library collections and status">
+      {mobileRailOpen && (
+        <div
+          className="rm-mobile-backdrop rm-library__backdrop"
+          onClick={() => setMobileRailOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        className={`rm-library__rail ${mobileRailOpen ? 'is-open' : ''}`}
+        aria-label="Library collections and status"
+      >
+        <div className="rm-library__rail-mobile-head">
+          <strong style={{ fontSize: 13.5, fontFamily: 'var(--rm-font-display)' }}>
+            Filters &amp; Collections
+          </strong>
+          <button
+            type="button"
+            className="rm-btn rm-btn--icon rm-btn--ghost"
+            onClick={() => setMobileRailOpen(false)}
+            aria-label="Close filters"
+          >
+            <X size={15} />
+          </button>
+        </div>
+
         <div>
           <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--rm-muted)', marginBottom: 6 }}>
             READING STATUS
@@ -442,6 +472,7 @@ export const LibraryView: React.FC = () => {
                 onClick={() => {
                   setStatusFilter(key);
                   setSelectedCollectionId(null);
+                  setMobileRailOpen(false);
                 }}
               >
                 {label}
@@ -499,9 +530,10 @@ export const LibraryView: React.FC = () => {
                   type="button"
                   className={`rm-btn rm-btn--sm ${selectedCollectionId === col.id ? 'rm-btn--active' : 'rm-btn--ghost'}`}
                   style={{ justifyContent: 'flex-start' }}
-                  onClick={() =>
-                    setSelectedCollectionId((prev) => (prev === col.id ? null : col.id))
-                  }
+                  onClick={() => {
+                    setSelectedCollectionId((prev) => (prev === col.id ? null : col.id));
+                    setMobileRailOpen(false);
+                  }}
                 >
                   {col.name}
                 </button>
@@ -643,7 +675,18 @@ export const LibraryView: React.FC = () => {
         )}
 
         <div className="rm-library__toolbar">
-          <div style={{ position: 'relative', flex: 1, minWidth: 220 }}>
+          <button
+            type="button"
+            className={`rm-btn rm-library__rail-toggle ${statusFilter !== 'all' || selectedCollectionId ? 'rm-btn--active' : ''}`}
+            onClick={() => setMobileRailOpen((v) => !v)}
+            aria-expanded={mobileRailOpen}
+            aria-label="Toggle filters and collections"
+          >
+            <SlidersHorizontal size={14} />
+            <span>Filters</span>
+          </button>
+
+          <div className="rm-library__search">
             <Search
               size={14}
               style={{
@@ -899,14 +942,20 @@ export const LibraryView: React.FC = () => {
                     >
                       {doc.title}
                     </span>
-                    <span className="rm-muted" style={{ fontSize: 12, maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <span
+                      className="rm-muted rm-doc-list-row__author"
+                      style={{ fontSize: 12, maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                    >
                       {doc.author ?? doc.originalFilename}
                     </span>
                     <span className="rm-mono" style={{ fontSize: 11.5, color: 'var(--rm-muted)' }}>
                       p.{doc.lastPage}/{doc.pageCount}
                     </span>
                     {settings.libraryPerformance.showFileSizeInLibrary && (
-                      <span className="rm-mono" style={{ fontSize: 11.5, color: 'var(--rm-muted)', width: 68, textAlign: 'right' }}>
+                      <span
+                        className="rm-mono rm-doc-list-row__size"
+                        style={{ fontSize: 11.5, color: 'var(--rm-muted)', width: 68, textAlign: 'right' }}
+                      >
                         {formatBytes(doc.fileSizeBytes)}
                       </span>
                     )}

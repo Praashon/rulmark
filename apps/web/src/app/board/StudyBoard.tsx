@@ -1052,7 +1052,15 @@ export const StudyBoard: React.FC<StudyBoardProps> = ({
       ref={boardRootRef}
       onPointerDown={() => setActivePane('board')}
       onPointerEnter={() => setActivePane('board')}
-      style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, position: 'relative' }}
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        flex: 1,
+        minHeight: 0,
+        minWidth: 0,
+        width: '100%',
+        position: 'relative',
+      }}
     >
       {readOnly && (
         <div className="rm-share-banner">
@@ -1594,6 +1602,8 @@ export const StudyBoard: React.FC<StudyBoardProps> = ({
               pointerEvents: 'none',
               color: 'var(--rm-muted)',
               fontSize: 13,
+              padding: '0 16px',
+              textAlign: 'center',
             }}
           >
             Drag highlights here, click Send to Board, or draw Rough.js diagrams

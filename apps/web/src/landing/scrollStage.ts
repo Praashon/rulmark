@@ -54,6 +54,8 @@ export function initScrollStage(): void {
 
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const coarsePointer = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+  const isStackedCinema = () => window.innerWidth <= 820;
+  const isCompactViewport = () => window.innerWidth <= 860;
 
   const revealInViewport = () => {
     const vh = window.innerHeight || 900;
@@ -184,6 +186,23 @@ export function initScrollStage(): void {
     btn.addEventListener('click', () => {
       if (!cinemaEl) return;
       const step = Number(btn.dataset['cinemaStep']) || 1;
+      if (isStackedCinema()) {
+        phaseButtons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        const selectors = [
+          '.rm-cstage__pdf',
+          '.rm-cpop-define',
+          '.rm-cstage__board',
+          '.rm-cstage__orbit',
+        ];
+        const targetSelector = selectors[Math.max(0, Math.min(3, step - 1))] ?? '.rm-cstage__pdf';
+        const targetEl = cinemaEl.querySelector<HTMLElement>(targetSelector);
+        targetEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
       const targets = [0.1, 0.38, 0.68, 0.94];
       const frac = targets[Math.max(0, Math.min(3, step - 1))] ?? 0.1;
       const top = cinemaEl.getBoundingClientRect().top + window.scrollY;
@@ -219,6 +238,17 @@ export function initScrollStage(): void {
     }
 
     for (const item of scrollTargets) {
+      if (isCompactViewport() || coarsePointer) {
+        item.targetRx = 0;
+        item.targetRy = 0;
+        item.targetTy = 0;
+        item.targetSc = 1;
+        item.rx = 0;
+        item.ry = 0;
+        item.ty = 0;
+        item.sc = 1;
+        continue;
+      }
       const rect = item.container.getBoundingClientRect();
       const center = rect.top + rect.height * 0.5;
       const p = clamp((vh * 0.5 - center) / (vh * 0.85), -1.15, 1.15);
@@ -261,6 +291,12 @@ export function initScrollStage(): void {
 
   const applyCinemaStage = (p: number) => {
     if (!cinemaStageEl) return;
+    if (isStackedCinema()) {
+      cinemaStageEl.style.setProperty('--hl-sweep', '1');
+      cinemaStageEl.style.setProperty('--stage-rx', '0deg');
+      cinemaStageEl.style.setProperty('--stage-ry', '0deg');
+      return;
+    }
     const phase =
       p < 0.27 ? '1' : p < 0.55 ? '2' : p < 0.82 ? '3' : '4';
 
@@ -318,6 +354,13 @@ export function initScrollStage(): void {
     applyCinemaStage(cinemaCurrent);
 
     for (const item of scrollTargets) {
+      if (isCompactViewport() || coarsePointer) {
+        item.surface.style.setProperty('--scroll-rx', '0deg');
+        item.surface.style.setProperty('--scroll-ry', '0deg');
+        item.surface.style.setProperty('--scroll-ty', '0px');
+        item.surface.style.setProperty('--scroll-sc', '1');
+        continue;
+      }
       item.rx += (item.targetRx - item.rx) * 0.16;
       item.ry += (item.targetRy - item.ry) * 0.16;
       item.ty += (item.targetTy - item.ty) * 0.16;

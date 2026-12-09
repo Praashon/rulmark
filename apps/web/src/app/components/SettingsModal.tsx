@@ -140,21 +140,12 @@ function SettingRow({
   }
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 16,
-        padding: '10px 0',
-        borderBottom: '1px solid var(--rm-border)',
-      }}
-    >
-      <div style={{ flex: 1 }}>
+    <div className="rm-setting-row">
+      <div className="rm-setting-row__info">
         <div style={{ fontSize: 13, fontWeight: 500 }}>{label}</div>
         {hint && <div style={{ fontSize: 11.5, color: 'var(--rm-muted)' }}>{hint}</div>}
       </div>
-      <div>{control}</div>
+      <div className="rm-setting-row__control">{control}</div>
     </div>
   );
 }
@@ -416,28 +407,18 @@ export const SettingsModal: React.FC = () => {
         aria-label="Rulmark Settings"
         onClick={(e) => e.stopPropagation()}
       >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            padding: '12px 16px',
-            borderBottom: '1px solid var(--rm-border)',
-          }}
-        >
+        <div className="rm-settings-head">
           <strong style={{ fontSize: 15, fontFamily: 'var(--rm-font-display)' }}>Settings</strong>
           <input
             type="search"
-            className="rm-input"
-            style={{ marginLeft: 12, width: 240, padding: '4px 9px', fontSize: 12.5 }}
+            className="rm-input rm-settings-search"
             placeholder="Search settings..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
           <button
             type="button"
-            className="rm-btn rm-btn--sm"
-            style={{ marginLeft: 'auto' }}
+            className="rm-btn rm-btn--sm rm-settings-reset"
             onClick={() => void resetSection(activeTab)}
             title="Reset current section to defaults"
           >
@@ -454,18 +435,10 @@ export const SettingsModal: React.FC = () => {
           </button>
         </div>
 
-        <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
+        <div className="rm-settings-body">
           <nav
+            className="rm-settings-nav"
             aria-label="Settings categories"
-            style={{
-              width: 210,
-              borderRight: '1px solid var(--rm-border)',
-              padding: 10,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 3,
-              background: 'var(--rm-bg)',
-            }}
           >
             {TAB_LABELS.map(([key, label]) => (
               <button
@@ -483,7 +456,7 @@ export const SettingsModal: React.FC = () => {
             ))}
           </nav>
 
-          <div style={{ flex: 1, padding: '14px 20px', overflowY: 'auto' }}>
+          <div className="rm-settings-content">
             {showSection('reading') && (
               <section style={{ marginBottom: 22 }}>
                 <h3 style={{ margin: '0 0 6px', fontSize: 13.5 }}>Reading</h3>
@@ -904,9 +877,10 @@ export const SettingsModal: React.FC = () => {
                   <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 6 }}>
                     Custom Swatches
                   </div>
-                  <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
+                  <div style={{ display: 'flex', gap: 6, marginBottom: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                     <input
                       className="rm-input"
+                      style={{ flex: 1, minWidth: 140 }}
                       placeholder="Label (e.g. Exam)"
                       value={newSwatchName}
                       onChange={(e) => setNewSwatchName(e.target.value)}
