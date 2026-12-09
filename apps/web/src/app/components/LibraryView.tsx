@@ -7,6 +7,7 @@ import {
   FolderSync,
   Grid2x2,
   HardDrive,
+  Info,
   List,
   Pin,
   Plus,
@@ -118,6 +119,7 @@ export const LibraryView: React.FC = () => {
   const [docCollections, setDocCollections] = useState<DocumentCollectionRecord[]>([]);
   const [mounts, setMounts] = useState<FolderMountRecord[]>([]);
   const [storageUsage, setStorageUsage] = useState<StorageUsageSummary | null>(null);
+  const [showPersistInfo, setShowPersistInfo] = useState(false);
 
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
@@ -385,7 +387,12 @@ export const LibraryView: React.FC = () => {
     const granted = await requestPersistentStorage();
     const usage = await getStorageUsage();
     setStorageUsage(usage);
-    pushToast(granted ? 'Persistent local storage enabled' : 'Persistent storage not granted');
+    if (granted) {
+      pushToast('Persistent storage enabled: browser will not auto-clear local data');
+    } else {
+      setShowPersistInfo(true);
+      pushToast('Your data is still saved locally. Bookmark this site in Chrome/Edge to lock eviction protection.');
+    }
   };
 
   const disconnectedMounts = mounts.filter((m) => m.permissionState !== 'granted');
@@ -550,15 +557,56 @@ export const LibraryView: React.FC = () => {
           </div>
         )}
 
-        <div style={{ marginTop: 'auto', paddingTop: 10, borderTop: '1px solid var(--rm-border)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: 'var(--rm-muted)' }}>
-            <HardDrive size={13} />
-            <span>
-              {storageUsage
-                ? `${formatBytes(storageUsage.usageBytes)} / ${formatBytes(storageUsage.quotaBytes || 1)}`
-                : 'Local OPFS'}
-            </span>
+        <div className="rm-storage-box">
+          <div className="rm-storage-row">
+            <div className="rm-storage-row__label">
+              <HardDrive size={13} />
+              <span>
+                {storageUsage
+                  ? `${formatBytes(storageUsage.usageBytes)} / ${formatBytes(storageUsage.quotaBytes || 1)}`
+                  : 'Local OPFS'}
+              </span>
+            </div>
+            <button
+              type="button"
+              className="rm-btn rm-btn--icon rm-btn--ghost rm-storage-info-btn"
+              onClick={() => setShowPersistInfo((prev) => !prev)}
+              aria-label="What is persistent storage?"
+              aria-expanded={showPersistInfo}
+              title="What is persistent storage?"
+            >
+              <Info size={13} />
+            </button>
           </div>
+          {showPersistInfo && (
+            <div
+              className="rm-storage-info-card"
+              role="region"
+              aria-label="Persistent storage info"
+            >
+              <div className="rm-storage-info-card__title">About persistent storage</div>
+              <p>
+                Your PDFs, highlights, and notes are already saved locally in this browser across
+                reloads.
+              </p>
+              <p>
+                Persistent storage asks the browser to protect this data from automatic cleanup if
+                your device runs very low on disk space.
+              </p>
+              <p>
+                Chrome, Edge, and Brave grant it automatically after you bookmark this site or use
+                it regularly. Firefox shows a permission prompt when you click the button.
+              </p>
+              <button
+                type="button"
+                className="rm-btn rm-btn--sm"
+                style={{ width: '100%', marginTop: 4 }}
+                onClick={() => setShowPersistInfo(false)}
+              >
+                Got it
+              </button>
+            </div>
+          )}
           {storageUsage && !storageUsage.persisted && (
             <button
               type="button"
@@ -566,7 +614,7 @@ export const LibraryView: React.FC = () => {
               style={{ marginTop: 6, width: '100%' }}
               onClick={() => void handleRequestPersist()}
             >
-              Keep Local Data Persistent
+              Protect Local Storage
             </button>
           )}
           {storageUsage?.persisted && (
