@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
-import { type Client, createClient } from '@libsql/client';
+import type { Client } from '@libsql/client';
 import { neon } from '@neondatabase/serverless';
 import { type LibSQLDatabase, drizzle as drizzleLibsql } from 'drizzle-orm/libsql';
 import { type NeonHttpDatabase, drizzle as drizzleNeon } from 'drizzle-orm/neon-http';
@@ -81,6 +82,8 @@ export function createDatabase(
 
   const url = options.url ?? process.env.DATABASE_URL ?? 'file:./data/rulmark.db';
   const isFileBacked = ensureSqliteDirectory(url);
+  const require = createRequire(import.meta.url);
+  const { createClient } = require('@libsql/client') as typeof import('@libsql/client');
   const client = createClient({ url });
   const db = drizzleLibsql(client, { schema: sqliteSchema });
   const ready = bootstrapSqliteSchema(client, isFileBacked);

@@ -89,11 +89,22 @@ function readStoredSurfaceOverride(): SurfaceTheme | null {
   return null;
 }
 
-function readStoredSyncUrl(): string {
-  if (typeof localStorage === 'undefined') {
+function defaultSyncServerUrl(): string {
+  if (typeof window === 'undefined') {
     return 'http://localhost:8787';
   }
-  return localStorage.getItem(SYNC_SERVER_URL_KEY) || 'http://localhost:8787';
+  const host = window.location.hostname;
+  if (host === 'localhost' || host === '127.0.0.1') {
+    return 'http://localhost:8787';
+  }
+  return window.location.origin;
+}
+
+function readStoredSyncUrl(): string {
+  if (typeof localStorage === 'undefined') {
+    return defaultSyncServerUrl();
+  }
+  return localStorage.getItem(SYNC_SERVER_URL_KEY) || defaultSyncServerUrl();
 }
 
 export const useSettingsStore = create<SettingsStoreState>((set, get) => ({

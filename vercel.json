@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm --filter @rulmark/web build && pnpm --filter @rulmark/api build:vercel",
+  "outputDirectory": "apps/web/dist"
+}

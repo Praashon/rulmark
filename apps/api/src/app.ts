@@ -30,16 +30,38 @@ export function createApp(options: CreateAppOptions = {}) {
     url: options.databaseUrl,
   });
 
+  const vercelProdOrigin = process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : null;
+  const vercelPreviewOrigin = process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : null;
+
   const webOrigin =
-    options.webOrigin ?? process.env.WEB_ORIGIN ?? 'http://localhost:5173';
-  const allowedOrigins = webOrigin
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean);
+    options.webOrigin ??
+    process.env.WEB_ORIGIN ??
+    vercelProdOrigin ??
+    vercelPreviewOrigin ??
+    'http://localhost:5173';
+  const allowedOriginsSet = new Set(
+    webOrigin
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean),
+  );
+  if (vercelProdOrigin) {
+    allowedOriginsSet.add(vercelProdOrigin);
+  }
+  if (vercelPreviewOrigin) {
+    allowedOriginsSet.add(vercelPreviewOrigin);
+  }
+  const allowedOrigins = Array.from(allowedOriginsSet);
 
   const authBaseUrl =
     options.authBaseUrl ??
     process.env.BETTER_AUTH_URL ??
+    vercelProdOrigin ??
+    vercelPreviewOrigin ??
     'http://localhost:8787';
   const authSecret =
     options.authSecret ??
